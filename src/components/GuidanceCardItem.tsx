@@ -3,7 +3,8 @@
 import React, { useState } from "react";
 import { GuidanceCard, UrgencyLevel } from "@/types/guidance";
 import { useLanguage } from "@/lib/i18n/context";
-import { CheckCircle2, ChevronDown, ChevronUp, Sparkles, CheckSquare, Square } from "lucide-react";
+import { CheckCircle2, ChevronDown, ChevronUp, CheckSquare, Square } from "lucide-react";
+import { GuidanceCardDetails } from "./guidance/GuidanceCardDetails";
 
 interface GuidanceCardItemProps {
   card: GuidanceCard;
@@ -11,6 +12,10 @@ interface GuidanceCardItemProps {
   onToggleDone?: (id: string) => void;
 }
 
+/**
+ * Actionable recommendation card with urgency badge, completion checkbox,
+ * and transparent reasoning disclosure.
+ */
 export const GuidanceCardItem: React.FC<GuidanceCardItemProps> = ({
   card,
   isDone = false,
@@ -73,7 +78,7 @@ export const GuidanceCardItem: React.FC<GuidanceCardItemProps> = ({
             <button
               type="button"
               onClick={() => onToggleDone(card.id)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400 transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400 transition-colors"
               aria-label={`Mark task ${card.title} as ${isDone ? "incomplete" : "done"}`}
             >
               {isDone ? (
@@ -98,7 +103,7 @@ export const GuidanceCardItem: React.FC<GuidanceCardItemProps> = ({
           {card.title}
         </h3>
 
-        {/* Action item (What to do) */}
+        {/* Action item */}
         <div className="flex items-start gap-2 pt-1 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
           <CheckCircle2
             className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"
@@ -110,43 +115,27 @@ export const GuidanceCardItem: React.FC<GuidanceCardItemProps> = ({
 
       {/* Expandable Why & Expected Impact */}
       <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 space-y-2 text-xs">
-        <div>
-          <button
-            type="button"
-            onClick={() => setIsExpanded(!isExpanded)}
-            className="w-full flex items-center justify-between text-left font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-800 py-1"
-            aria-expanded={isExpanded}
-          >
-            <span>
-              {t.cards.whyThisMatters} & {t.cards.expectedImpact}
-            </span>
-            {isExpanded ? (
-              <ChevronUp className="w-3.5 h-3.5" />
-            ) : (
-              <ChevronDown className="w-3.5 h-3.5" />
-            )}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setIsExpanded(!isExpanded)}
+          className="w-full flex items-center justify-between text-left font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 py-1"
+          aria-expanded={isExpanded}
+        >
+          <span>
+            {t.cards.whyThisMatters} & {t.cards.expectedImpact}
+          </span>
+          {isExpanded ? (
+            <ChevronUp className="w-3.5 h-3.5" />
+          ) : (
+            <ChevronDown className="w-3.5 h-3.5" />
+          )}
+        </button>
 
         {isExpanded && (
-          <div className="space-y-2 pt-1 text-slate-600 dark:text-slate-300 animate-in fade-in duration-150">
-            {/* Why This Matters */}
-            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
-              <span className="block font-bold text-slate-900 dark:text-slate-100 text-[11px] uppercase tracking-wider mb-1">
-                {t.cards.whyThisMatters}:
-              </span>
-              <p className="text-xs leading-relaxed">{card.whyThisMatters}</p>
-            </div>
-
-            {/* Expected Impact */}
-            <div className="p-2.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/60 text-emerald-950 dark:text-emerald-200">
-              <span className="block font-bold text-emerald-900 dark:text-emerald-300 text-[11px] uppercase tracking-wider mb-1 flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                {t.cards.expectedImpact}:
-              </span>
-              <p className="text-xs leading-relaxed">{card.expectedImpact}</p>
-            </div>
-          </div>
+          <GuidanceCardDetails
+            whyThisMatters={card.whyThisMatters}
+            expectedImpact={card.expectedImpact}
+          />
         )}
       </div>
     </article>

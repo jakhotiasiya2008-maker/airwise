@@ -1,3 +1,5 @@
+import { APP_CONFIG } from "@/lib/constants/config";
+
 interface RateLimitRecord {
   count: number;
   resetAt: number;
@@ -8,7 +10,10 @@ export class InMemoryRateLimiter {
   private readonly maxRequests: number;
   private readonly windowMs: number;
 
-  constructor(maxRequests = 60, windowMs = 60 * 1000) {
+  constructor(
+    maxRequests: number = APP_CONFIG.rateLimit.maxRequestsPerWindow,
+    windowMs: number = APP_CONFIG.rateLimit.windowMs
+  ) {
     this.maxRequests = maxRequests;
     this.windowMs = windowMs;
   }
@@ -56,4 +61,7 @@ export class InMemoryRateLimiter {
   }
 }
 
-export const apiRateLimiter = new InMemoryRateLimiter(60, 60 * 1000); // 60 req/min per IP
+export const apiRateLimiter = new InMemoryRateLimiter(
+  APP_CONFIG.rateLimit.maxRequestsPerWindow,
+  APP_CONFIG.rateLimit.windowMs
+);

@@ -49,6 +49,34 @@ describe("CPCB AQI Calculator", () => {
     expect(result.category).toBe("Severe");
   });
 
+  it("accurately maps exact CPCB threshold boundary values", () => {
+    expect(getCpcbCategory(0)).toBe("Good");
+    expect(getCpcbCategory(50)).toBe("Good");
+    expect(getCpcbCategory(51)).toBe("Satisfactory");
+    expect(getCpcbCategory(100)).toBe("Satisfactory");
+    expect(getCpcbCategory(101)).toBe("Moderate");
+    expect(getCpcbCategory(200)).toBe("Moderate");
+    expect(getCpcbCategory(201)).toBe("Poor");
+    expect(getCpcbCategory(300)).toBe("Poor");
+    expect(getCpcbCategory(301)).toBe("Very Poor");
+    expect(getCpcbCategory(400)).toBe("Very Poor");
+    expect(getCpcbCategory(401)).toBe("Severe");
+    expect(getCpcbCategory(500)).toBe("Severe");
+    expect(getCpcbCategory(999)).toBe("Severe");
+  });
+
+  it("handles negative and extreme extrapolated concentrations gracefully", () => {
+    // Negative inputs clamped to 0
+    const negativeResult = calculateCpcbAqi(-50, -20);
+    expect(negativeResult.aqi).toBe(0);
+    expect(negativeResult.category).toBe("Good");
+
+    // Extreme PM2.5 concentration > 380 µg/m³ extrapolated and capped at 500
+    const extremeResult = calculateCpcbAqi(800, 1000);
+    expect(extremeResult.aqi).toBe(500);
+    expect(extremeResult.category).toBe("Severe");
+  });
+
   it("provides complete accessibility metadata for every category", () => {
     const categories = ["Good", "Satisfactory", "Moderate", "Poor", "Very Poor", "Severe"] as const;
     for (const cat of categories) {

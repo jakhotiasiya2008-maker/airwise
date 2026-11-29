@@ -8,6 +8,7 @@ import { ErrorDisplay } from "@/components/ErrorDisplay";
 import { ProfileModal } from "@/components/ProfileModal";
 import { InteractiveTools } from "@/components/InteractiveTools";
 import { OnboardingWizard } from "@/components/OnboardingWizard";
+import { CompareCitiesView } from "@/components/CompareCitiesView";
 
 describe("Extended Accessibility & WCAG 2.2 AA Auditing", () => {
   it("LoadingSkeleton satisfies axe rules and announces status to screen readers", async () => {
@@ -88,4 +89,16 @@ describe("Extended Accessibility & WCAG 2.2 AA Auditing", () => {
     const violations = results.violations.filter((v) => v.id !== "region");
     expect(violations).toHaveLength(0);
   });
+
+  it("CompareCitiesView satisfies accessibility and aria-live region semantics", async () => {
+    const { container } = render(
+      <LanguageProvider>
+        <CompareCitiesView />
+      </LanguageProvider>
+    );
+
+    const results = await axe.run(container);
+    const violations = results.violations.filter((v) => v.id !== "region");
+    expect(violations).toHaveLength(0);
+  }, 15000);
 });

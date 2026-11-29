@@ -36,6 +36,10 @@ export default function RootLayout({
     <html lang="en" className={`h-full ${plusJakartaSans.variable}`}>
       <head>
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+        <meta
+          httpEquiv="Content-Security-Policy"
+          content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https:; font-src 'self' data:; connect-src 'self' https://air-quality-api.open-meteo.com https://geocoding-api.open-meteo.com https://generativelanguage.googleapis.com;"
+        />
       </head>
       <body className="h-full flex flex-col antialiased selection:bg-blue-600 selection:text-white font-sans">
         <LanguageProvider>{children}</LanguageProvider>

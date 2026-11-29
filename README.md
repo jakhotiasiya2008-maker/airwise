@@ -91,7 +91,57 @@ flowchart TD
 
 ---
 
-## 5. How the Solution Works
+## 5. Folder Structure
+
+```
+airwise/
+├── public/                     # Static icons, SVG assets, PWA manifest
+├── src/
+│   ├── app/                    # Next.js App Router (pages & server API routes)
+│   │   ├── api/
+│   │   │   ├── air-quality/    # Live Open-Meteo CPCB AQI endpoint with caching
+│   │   │   ├── chat/           # Grounded Q&A assistant with Gemini & fallback
+│   │   │   ├── compare/        # Multi-metro live comparison endpoint
+│   │   │   ├── geocoding/      # India-restricted autocomplete endpoint
+│   │   │   └── guidance/       # Personalized smog safety synthesis endpoint
+│   │   ├── globals.css         # Tailwind directives & CSS design tokens
+│   │   ├── layout.tsx          # Root layout with font & CSP defense-in-depth
+│   │   └── page.tsx            # Main dashboard view orchestrator
+│   ├── components/             # Reusable UI components (all < 150 lines)
+│   │   ├── chat/               # Conversation history & prompt suggestion chips
+│   │   ├── command/            # Command palette lists & quick shortcuts
+│   │   ├── compare/            # Metro comparison cards & grid
+│   │   ├── dashboard/          # Dashboard layout views, modals, and footer
+│   │   ├── forecast/           # 24h chart tooltips, window pills & table fallback
+│   │   ├── guidance/           # Guidance card grids, detail drawers & tabs
+│   │   ├── header/             # Nav controls, engine status badges & skip link
+│   │   ├── hero/               # Radial AQI gauge, metrics grid & metadata footer
+│   │   ├── location/           # Quick city chips & autocomplete dropdown
+│   │   ├── onboarding/         # 3-step setup modal (City, Household, Habits)
+│   │   ├── profile/            # Household demographics & appliance checkboxes
+│   │   └── tools/              # Interactive ACH purifier, commute & safe window tools
+│   ├── hooks/                  # Custom React hooks (clean separation of logic)
+│   ├── lib/                    # Business logic, engines, and calculations
+│   │   ├── ai/                 # Gemini API integration via @google/genai
+│   │   ├── cache/              # In-memory TTL cache
+│   │   ├── constants/          # Configuration, CPCB thresholds, cities, personas
+│   │   ├── cpcb/               # CPCB NAQI breakpoints & piecewise linear calculator
+│   │   ├── errors/             # Typed AppError & HTTP response helpers
+│   │   ├── i18n/               # Bilingual English & Hindi translation dictionaries
+│   │   ├── providers/          # Open-Meteo air quality & geocoding adapters
+│   │   ├── rate-limit/         # Token bucket in-memory rate limiter
+│   │   ├── rules/              # Deterministic fallback rules for all personas
+│   │   └── validation/         # Zod schemas for runtime request/response validation
+│   ├── test/                   # Vitest unit, component, API, and a11y tests
+│   └── types/                  # Shared TypeScript interfaces & discriminated unions
+├── next.config.ts              # Security headers, CSP & standalone output
+├── package.json                # Dependencies and build scripts
+└── tsconfig.json               # TypeScript strict configuration
+```
+
+---
+
+## 6. How the Solution Works
 
 ### Data Flow
 1. **Location Resolution**: User selects a quick city chip (e.g. Delhi NCR, Noida, Mumbai, Bengaluru, Kolkata), searches via the India-restricted autocomplete geocoder (`/api/geocoding`), or clicks "Use My Location" (with graceful denial handling).
@@ -187,7 +237,7 @@ npm run dev
 ## 9. Running Tests & Quality Verification
 
 ```bash
-# Run unit, component, API route, and axe accessibility tests (22 test files, 86 tests)
+# Run unit, component, API route, and axe accessibility tests (23 test files, 97 tests)
 npm test
 
 # Run ESLint validation
@@ -203,8 +253,8 @@ npm run typecheck
 npm run build
 ```
 
-**Test Coverage Summary (22 test files, 86 passing tests - 100% pass rate):**
-- ✅ **Unit Tests**: CPCB formula verification, category assignments, rule-based engine output validation, prompt builder & sanitization, Zod schemas, Open-Meteo provider parsing, forecast processor, diurnal curve calculations, ACH purifier formula, persona presets, structured `AppError` mapping, and i18n translation dictionary.
+**Test Coverage Summary (23 test files, 97 passing tests - 100% pass rate):**
+- ✅ **Unit Tests**: CPCB formula verification, boundary condition mapping (AQI 0-500+), category assignments, rule-based engine output validation, prompt builder & sanitization, Zod schemas, Open-Meteo provider parsing, forecast processor, diurnal curve calculations, ACH purifier formula, persona presets, structured `AppError` mapping, i18n translation dictionary, and mock fetch failure handling.
 - ✅ **Component Tests**: `GuidanceCardItem` toggle & done behavior, `ProfileModal` state updates, `ErrorDisplay` retry triggers, and interactive scenario tools.
 - ✅ **API Route Tests**: Parameter validation, error handling, rate limiting, and rule fallback across all routes.
 - ✅ **Accessibility (a11y) Tests**: Evaluated via `axe-core` across hero, header, radial gauge, and advisory components in light and dark mode with zero violations.

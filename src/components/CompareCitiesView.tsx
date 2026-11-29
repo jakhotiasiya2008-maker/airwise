@@ -1,29 +1,39 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { AirQualityReading, CityLocation } from "@/types/air-quality";
-import { getCpcbCategoryInfo } from "@/lib/cpcb/calculator";
 import { ArrowLeftRight, Loader2, RefreshCw } from "lucide-react";
 import { logger } from "@/lib/logger";
+import { APP_CONFIG } from "@/lib/constants/config";
+import { CompareCityCard } from "./compare/CompareCityCard";
 
 interface ComparisonItem {
   city: CityLocation;
   reading: AirQualityReading | null;
 }
 
+/**
+ * Live metro comparison panel comparing AQI across major Indian cities
+ * with on-demand refresh and graceful offline state.
+ */
 export const CompareCitiesView: React.FC = () => {
   const [comparisons, setComparisons] = useState<ComparisonItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
   const fetchCompareData = useCallback(async () => {
     setIsLoading(true);
+    setFetchError(null);
     try {
-      const res = await fetch("/api/compare?cities=delhi,mumbai,bengaluru,kolkata");
+      const res = await fetch(`/api/compare?cities=${APP_CONFIG.defaults.compareMetros}`);
       if (res.ok) {
         const data = await res.json();
         setComparisons(data.comparisons || []);
+      } else {
+        setFetchError("Unable to retrieve metro comparisons. Please retry.");
       }
     } catch (err) {
       logger.warn("Failed to load comparisons:", err);
+      setFetchError("Network error loading comparison data.");
     } finally {
       setIsLoading(false);
     }
@@ -58,15 +68,22 @@ export const CompareCitiesView: React.FC = () => {
       </div>
 
       {isOpen && (
-        <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
+        <div
+          role="region"
+          aria-live="polite"
+          className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3"
+        >
           {isLoading ? (
-            <div className="flex items-center justify-center p-6 text-sm text-slate-500 gap-2">
+            <div className="flex items-center justify-center p-6 text-sm text-slate-600 dark:text-slate-400 gap-2">
               <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
               <span>Fetching live sensor data across Indian metros...</span>
             </div>
-          ) : comparisons.length === 0 ? (
-            <div className="p-6 text-center text-xs text-slate-500 space-y-2">
-              <p>Comparison data currently unavailable. Check internet connection or retry.</p>
+          ) : fetchError || comparisons.length === 0 ? (
+            <div className="p-6 text-center text-xs text-slate-600 dark:text-slate-400 space-y-2">
+              <p>
+                {fetchError ||
+                  "Comparison data currently unavailable. Check internet connection or retry."}
+              </p>
               <button
                 type="button"
                 onClick={fetchCompareData}
@@ -79,64 +96,17 @@ export const CompareCitiesView: React.FC = () => {
           ) : (
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                {comparisons.map(({ city, reading }) => {
-                  if (!reading) {
-                    return (
-                      <div
-                        key={city.id}
-                        className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40"
-                      >
-                        <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                          {city.name}
-                        </h4>
-                        <p className="text-xs text-slate-400 mt-1">Data currently unavailable</p>
-                      </div>
-                    );
-                  }
-
-                  const categoryInfo = getCpcbCategoryInfo(reading.cpcbCategory);
-
-                  return (
-                    <div
-                      key={city.id}
-                      className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 space-y-2"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-slate-900 dark:text-white">
-                          {city.name}
-                        </span>
-                        <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${categoryInfo.bgClass} ${categoryInfo.colorClass} ${categoryInfo.borderClass}`}
-                        >
-                          {reading.cpcbCategory}
-                        </span>
-                      </div>
-                      <div className="flex items-baseline justify-between">
-                        <div>
-                          <span className="text-xl font-extrabold text-slate-900 dark:text-white">
-                            {reading.aqi}
-                          </span>
-                          <span className="text-[10px] text-slate-400 ml-1">CPCB AQI</span>
-                        </div>
-                        <div className="text-right text-[11px] text-slate-500 dark:text-slate-400">
-                          PM2.5:{" "}
-                          <strong className="text-slate-700 dark:text-slate-300">
-                            {reading.pm25}
-                          </strong>{" "}
-                          µg/m³
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
+                {comparisons.map(({ city, reading }) => (
+                  <CompareCityCard key={city.id} city={city} reading={reading} />
+                ))}
               </div>
 
-              <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+              <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-1">
                 <span>Direct real-time readings from Open-Meteo API</span>
                 <button
                   type="button"
                   onClick={fetchCompareData}
-                  className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800"
+                  className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 font-medium"
                 >
                   <RefreshCw className="w-3 h-3" />
                   <span>Refresh Metros</span>

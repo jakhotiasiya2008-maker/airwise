@@ -59,6 +59,7 @@ export const APP_CONFIG = {
       airQuality: 8000,
       geocoding: 5000,
     },
+    compareMetros: "delhi,mumbai,bengaluru,kolkata",
   },
 
   // CPCB Standard AQI Categories and Thresholds
